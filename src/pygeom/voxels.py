@@ -117,11 +117,11 @@ def _axis(low: Array, high: Array, start: float, end: float) -> Slices | None:
 
 def sliced(boxes: Array, half: Any, origin: Any) -> tuple[Slices, Slices, Slices] | None:
     """The three axes of a volume of the box ``half`` about ``origin``, its daughters' boxes
-    being ``boxes``; none when they cannot be sliced - a volume or daughters that are flat,
-    or several daughters that no axis tells apart."""
+    being ``boxes``; none when they cannot be sliced - daughters that are flat, or several
+    that no axis tells apart. A volume that is flat itself has axes that tell nothing."""
     start, end = np.asarray(origin) - half, np.asarray(origin) + half
     if not bool((start < end).all()):
-        return None
+        return Slices(), Slices(), Slices()
     low, high = boxes[:, 3:] - boxes[:, :3], boxes[:, 3:] + boxes[:, :3]
     found = [_axis(low[:, at], high[:, at], float(start[at]), float(end[at])) for at in range(3)]
     x, y, z = found

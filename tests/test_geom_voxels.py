@@ -74,7 +74,8 @@ def test_daughters_no_axis_tells_apart_cannot_be_sliced_but_one_alone_can() -> N
 
 
 def test_what_is_flat_cannot_be_sliced() -> None:
-    assert sliced(PAIR, [500.0, 0.0, 500.0], [0.0] * 3) is None
+    x, y, z = sliced(PAIR, [500.0, 0.0, 500.0], [0.0] * 3)
+    assert [(one.priority, len(one.edges)) for one in (x, y, z)] == [(0, 0)] * 3
     flat = np.array([[1.0, 0.0, 1, 0, 0, 0]])
     assert sliced(flat, [5.0] * 3, [0.0] * 3) is None
 
