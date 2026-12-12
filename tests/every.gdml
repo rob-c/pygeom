@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<gdml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<define>
+ <constant name="HALF" value="0.5"/>
+ <quantity name="len" type="length" value="20" unit="mm"/>
+ <variable name="three" value="HALF*6"/>
+ <matrix name="RINDEX" coldim="2" values="2.0*eV 1.33 3.0*eV 1.35 4.0*eV 1.40"/>
+ <matrix name="ONE" coldim="1" values="7.5"/>
+ <position name="p1" x="10" y="20" z="30" unit="mm"/>
+ <rotation name="r1" x="30" y="40" z="50" unit="deg"/>
+ <scale name="s1" x="1" y="1" z="-1"/>
+</define>
+<materials>
+ <isotope name="U235" N="235" Z="92"><atom unit="g/mole" value="235.01"/></isotope>
+ <isotope name="U238" N="238" Z="92"><atom unit="g/mole" value="238.03"/></isotope>
+ <element name="enrU"><fraction n="0.9" ref="U235"/><fraction n="0.1" ref="U238"/></element>
+ <element name="Hyd0x12" formula="H" Z="1"><atom value="1.01"/></element>
+ <element name="Oxy" formula="O" Z="8"><atom value="16.0"/></element>
+ <element name="Odd" formula="Qq" Z="50"><atom value="118.0"/></element>
+ <material name="Alu0xabc" Z="13"><D value="2.7" unit="g/cm3"/><atom value="26.98"/></material>
+ <material name="Water" state="liquid"><property name="RINDEX" ref="RINDEX"/><property name="YIELD" ref="ONE"/><D value="1" unit="g/cm3"/><composite n="2" ref="Hyd0x12"/><composite n="1" ref="Oxy"/></material>
+ <material name="Mix"><D value="3.5"/><fraction n="0.3" ref="Water"/><fraction n="0.5" ref="Alu0xabc"/><fraction n="0.2" ref="enrU"/></material>
+ <material name="Odds"><D value="5"/><fraction n="1" ref="Odd"/></material>
+</materials>
+<solids>
+ <box name="world" x="200" y="200" z="200" lunit="cm"/>
+ <box name="bx" x="len" y="three*10" z="40" lunit="mm"/>
+ <tube name="tu" rmin="1" rmax="2" z="6" deltaphi="360" lunit="cm" aunit="deg"/>
+ <tube name="ts" rmin="1" rmax="2" z="6" startphi="0.5" deltaphi="1.5" lunit="cm" aunit="rad"/>
+ <cutTube name="ct" rmin="1" rmax="2" z="6" startphi="10" deltaphi="80" lowX="0" lowY="-0.6" lowZ="-0.8" highX="0" highY="0.6" highZ="0.8" lunit="cm" aunit="deg"/>
+ <cone name="co" rmin1="1" rmax1="2" rmin2="3" rmax2="4" z="10" deltaphi="360" lunit="cm" aunit="deg"/>
+ <cone name="cs" rmin1="1" rmax1="2" rmin2="3" rmax2="4" z="10" startphi="20" deltaphi="100" lunit="cm" aunit="deg"/>
+ <trd name="tr" x1="2" x2="4" y1="6" y2="8" z="10" lunit="cm"/>
+ <trap name="tp" z="10" theta="5" phi="10" y1="4" x1="3" x2="5" alpha1="6" y2="6" x3="4" x4="7" alpha2="6" lunit="cm" aunit="deg"/>
+ <para name="pa" x="2" y="4" z="6" alpha="10" theta="20" phi="30" lunit="cm" aunit="deg"/>
+ <sphere name="sp" rmin="1" rmax="3" startphi="10" deltaphi="200" starttheta="20" deltatheta="90" lunit="cm" aunit="deg"/>
+ <orb name="or" r="4" lunit="cm"/>
+ <torus name="to" rmin="1" rmax="2" rtor="8" startphi="10" deltaphi="120" lunit="cm" aunit="deg"/>
+ <hype name="hy" rmin="1" rmax="3" inst="5" outst="10" z="12" lunit="cm" aunit="deg"/>
+ <polycone name="pc" startphi="0" deltaphi="270" lunit="cm" aunit="deg"><zplane z="-3" rmin="1" rmax="2"/><zplane z="4" rmin="1" rmax="5"/></polycone>
+ <polyhedra name="ph" startphi="0" deltaphi="360" numsides="6" lunit="cm" aunit="deg"><zplane z="-3" rmin="1" rmax="2"/><zplane z="4" rmin="1" rmax="5"/></polyhedra>
+ <eltube name="el" dx="2" dy="3" dz="4" lunit="cm"/>
+ <paraboloid name="pb" rlo="1" rhi="3" dz="4" lunit="cm"/>
+ <xtru name="xt" lunit="cm"><twoDimVertex x="-1" y="-1"/><twoDimVertex x="-1" y="1"/><twoDimVertex x="2" y="1"/><twoDimVertex x="2" y="-1"/><section zOrder="0" zPosition="-2" xOffset="0" yOffset="0" scalingFactor="1"/><section zOrder="1" zPosition="3" xOffset="0.5" yOffset="0.2" scalingFactor="1.5"/></xtru>
+ <subtraction name="su"><first ref="bx"/><second ref="tu"/><position name="sq" x="1" y="2" z="3" unit="cm"/><rotation name="sr" x="10" y="20" z="30" unit="deg"/></subtraction>
+ <union name="un"><first ref="su"/><second ref="or"/><positionref ref="p1"/><rotationref ref="r1"/><firstposition name="fq" x="4" y="5" z="6" unit="cm"/><firstrotation name="fr" x="15" y="0" z="0" unit="deg"/></union>
+ <intersection name="in"><first ref="bx"/><second ref="or"/></intersection>
+ <opticalsurface name="os1" model="unified" finish="ground" type="dielectric_metal" value="0.25"><property name="RINDEX" ref="RINDEX"/></opticalsurface>
+ <opticalsurface name="os2" model="1" finish="3" type="3" value="0.5"/>
+</solids>
+<structure>
+ <volume name="vbx0x99"><materialref ref="Alu0xabc"/><solidref ref="bx"/></volume>
+ <volume name="vun"><materialref ref="Mix"/><solidref ref="un"/></volume>
+ <assembly name="asm"><physvol name="inner"><volumeref ref="vbx0x99"/><position name="ip" x="1" y="0" z="0" unit="cm"/></physvol></assembly>
+ <volume name="v_bx"><materialref ref="Alu0xabc"/><solidref ref="bx"/></volume>
+ <volume name="v_tu"><materialref ref="Alu0xabc"/><solidref ref="tu"/></volume>
+ <volume name="v_ts"><materialref ref="Alu0xabc"/><solidref ref="ts"/></volume>
+ <volume name="v_ct"><materialref ref="Alu0xabc"/><solidref ref="ct"/></volume>
+ <volume name="v_co"><materialref ref="Alu0xabc"/><solidref ref="co"/></volume>
+ <volume name="v_cs"><materialref ref="Alu0xabc"/><solidref ref="cs"/></volume>
+ <volume name="v_tr"><materialref ref="Alu0xabc"/><solidref ref="tr"/></volume>
+ <volume name="v_tp"><materialref ref="Alu0xabc"/><solidref ref="tp"/></volume>
+ <volume name="v_pa"><materialref ref="Alu0xabc"/><solidref ref="pa"/></volume>
+ <volume name="v_sp"><materialref ref="Alu0xabc"/><solidref ref="sp"/></volume>
+ <volume name="v_or"><materialref ref="Alu0xabc"/><solidref ref="or"/></volume>
+ <volume name="v_to"><materialref ref="Alu0xabc"/><solidref ref="to"/></volume>
+ <volume name="v_hy"><materialref ref="Alu0xabc"/><solidref ref="hy"/></volume>
+ <volume name="v_pc"><materialref ref="Alu0xabc"/><solidref ref="pc"/></volume>
+ <volume name="v_ph"><materialref ref="Alu0xabc"/><solidref ref="ph"/></volume>
+ <volume name="v_el"><materialref ref="Alu0xabc"/><solidref ref="el"/></volume>
+ <volume name="v_pb"><materialref ref="Alu0xabc"/><solidref ref="pb"/></volume>
+ <volume name="v_xt"><materialref ref="Alu0xabc"/><solidref ref="xt"/></volume>
+ <volume name="v_su"><materialref ref="Alu0xabc"/><solidref ref="su"/></volume>
+ <volume name="v_un"><materialref ref="Alu0xabc"/><solidref ref="un"/></volume>
+ <volume name="v_in"><materialref ref="Alu0xabc"/><solidref ref="in"/></volume>
+ <volume name="top"><materialref ref="Water"/><solidref ref="world"/>
+  <physvol><volumeref ref="vbx0x99"/><positionref ref="p1"/><rotationref ref="r1"/></physvol>
+  <physvol name="pp" copynumber="7"><volumeref ref="vbx0x99"/><position name="q" x="50" y="0" z="0" unit="cm"/><rotation name="qr" x="0" y="90" z="0" unit="deg"/></physvol>
+  <physvol name="pq"><volumeref ref="vun"/><position name="q2" x="-50" y="0" z="0" unit="cm"/></physvol>
+  <physvol name="pa"><volumeref ref="asm"/><position name="q3" x="0" y="50" z="0" unit="cm"/></physvol>
+  <physvol name="1x bx" copynumber="1"><volumeref ref="v_bx"/><position name="Pbx" x="1" y="1" z="2" unit="cm"/><rotation name="Rbx" x="37" y="11" z="-23" unit="deg"/></physvol>
+  <physvol name="1x tu" copynumber="2"><volumeref ref="v_tu"/><position name="Ptu" x="2" y="1" z="2" unit="cm"/><rotation name="Rtu" x="74" y="22" z="-46" unit="deg"/></physvol>
+  <physvol name="1x ts" copynumber="3"><volumeref ref="v_ts"/><position name="Pts" x="3" y="1" z="2" unit="cm"/><rotation name="Rts" x="111" y="33" z="-69" unit="deg"/></physvol>
+  <physvol name="1x ct" copynumber="4"><volumeref ref="v_ct"/><position name="Pct" x="4" y="1" z="2" unit="cm"/><rotation name="Rct" x="148" y="44" z="-92" unit="deg"/></physvol>
+  <physvol name="1x co" copynumber="5"><volumeref ref="v_co"/><position name="Pco" x="5" y="1" z="2" unit="cm"/><rotation name="Rco" x="185" y="55" z="-115" unit="deg"/></physvol>
+  <physvol name="1x cs" copynumber="6"><volumeref ref="v_cs"/><position name="Pcs" x="6" y="1" z="2" unit="cm"/><rotation name="Rcs" x="222" y="66" z="-138" unit="deg"/></physvol>
+  <physvol name="1x tr" copynumber="7"><volumeref ref="v_tr"/><position name="Ptr" x="7" y="1" z="2" unit="cm"/><rotation name="Rtr" x="259" y="77" z="-161" unit="deg"/></physvol>
+  <physvol name="1x tp" copynumber="8"><volumeref ref="v_tp"/><position name="Ptp" x="8" y="1" z="2" unit="cm"/><rotation name="Rtp" x="296" y="88" z="-184" unit="deg"/></physvol>
+  <physvol name="1x pa" copynumber="9"><volumeref ref="v_pa"/><position name="Ppa" x="9" y="1" z="2" unit="cm"/><rotation name="Rpa" x="333" y="99" z="-207" unit="deg"/></physvol>
+  <physvol name="1x sp" copynumber="10"><volumeref ref="v_sp"/><position name="Psp" x="10" y="1" z="2" unit="cm"/><rotation name="Rsp" x="370" y="110" z="-230" unit="deg"/></physvol>
+  <physvol name="1x or" copynumber="11"><volumeref ref="v_or"/><position name="Por" x="11" y="1" z="2" unit="cm"/><rotation name="Ror" x="407" y="121" z="-253" unit="deg"/></physvol>
+  <physvol name="1x to" copynumber="12"><volumeref ref="v_to"/><position name="Pto" x="12" y="1" z="2" unit="cm"/><rotation name="Rto" x="444" y="132" z="-276" unit="deg"/></physvol>
+  <physvol name="1x hy" copynumber="13"><volumeref ref="v_hy"/><position name="Phy" x="13" y="1" z="2" unit="cm"/><rotation name="Rhy" x="481" y="143" z="-299" unit="deg"/></physvol>
+  <physvol name="1x pc" copynumber="14"><volumeref ref="v_pc"/><position name="Ppc" x="14" y="1" z="2" unit="cm"/><rotation name="Rpc" x="518" y="154" z="-322" unit="deg"/></physvol>
+  <physvol name="1x ph" copynumber="15"><volumeref ref="v_ph"/><position name="Pph" x="15" y="1" z="2" unit="cm"/><rotation name="Rph" x="555" y="165" z="-345" unit="deg"/></physvol>
+  <physvol name="1x el" copynumber="16"><volumeref ref="v_el"/><position name="Pel" x="16" y="1" z="2" unit="cm"/><rotation name="Rel" x="592" y="176" z="-368" unit="deg"/></physvol>
+  <physvol name="1x pb" copynumber="17"><volumeref ref="v_pb"/><position name="Ppb" x="17" y="1" z="2" unit="cm"/><rotation name="Rpb" x="629" y="187" z="-391" unit="deg"/></physvol>
+  <physvol name="1x xt" copynumber="18"><volumeref ref="v_xt"/><position name="Pxt" x="18" y="1" z="2" unit="cm"/><rotation name="Rxt" x="666" y="198" z="-414" unit="deg"/></physvol>
+  <physvol name="1x su" copynumber="19"><volumeref ref="v_su"/><position name="Psu" x="19" y="1" z="2" unit="cm"/><rotation name="Rsu" x="703" y="209" z="-437" unit="deg"/></physvol>
+  <physvol name="1x un" copynumber="20"><volumeref ref="v_un"/><position name="Pun" x="20" y="1" z="2" unit="cm"/><rotation name="Run" x="740" y="220" z="-460" unit="deg"/></physvol>
+  <physvol name="1x in" copynumber="21"><volumeref ref="v_in"/><position name="Pin" x="21" y="1" z="2" unit="cm"/><rotation name="Rin" x="777" y="231" z="-483" unit="deg"/></physvol>
+ </volume>
+ <skinsurface name="skin" surfaceproperty="os1"><volumeref ref="vun"/></skinsurface>
+ <bordersurface name="bord" surfaceproperty="os2"><physvolref ref="pp"/><physvolref ref="pq"/></bordersurface>
+</structure>
+<setup name="Default" version="1.0"><world ref="top"/></setup>
+</gdml>
