@@ -195,3 +195,11 @@ def test_a_solid_gdml_has_no_element_for_is_refused_by_name() -> None:
     geometry.solids["egg"] = gdml.Solid("egg", "egg", (1.0,))
     with pytest.raises(gdml.GdmlError, match="'egg' is a 'egg', which this writer"):
         gdml.text(geometry)
+
+
+def test_a_matrix_keeps_the_lines_its_numbers_were_written_on(tmp_path: Path) -> None:
+    path = _changed(tmp_path, 'coldim="2" values="2.0*eV 1.33 3.0*eV', 'coldim="2"\n'
+                              ' values="2.0*eV 1.33\n  3.0*eV')  # fmt: skip
+    matrix = gdml.read(path).matrices["RINDEX"]
+    assert matrix.text == "2.0*eV 1.33\n  3.0*eV 1.35 4.0*eV 1.40"
+    assert matrix.values[2:4] == (pytest.approx(3e-9), 1.35)

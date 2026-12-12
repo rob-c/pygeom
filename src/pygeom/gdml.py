@@ -13,6 +13,7 @@ a number that states no unit is taken for one of those, or for what :func:`read`
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -379,6 +380,17 @@ def _auxiliary(entry: ET.Element) -> dict[str, str]:
     return found
 
 
+def _kept(tag: re.Match[bytes]) -> bytes:
+    """A tag, each line break in its quotes written as the character XML does not flatten."""
+    return re.sub(rb'"[^"]*"', lambda quoted: quoted[0].replace(b"\n", b"&#10;"), tag[0])
+
+
+def _parsed(path: str | Path) -> ET.Element:
+    """The document, the numbers of a ``<matrix>`` still on the lines they were written on: XML
+    makes spaces of the line breaks in an attribute, and whoever prints a matrix has them."""
+    return ET.fromstring(re.sub(rb"<matrix\b[^>]*>", _kept, Path(path).read_bytes()))
+
+
 def read(path: str | Path, length: str = "cm", angle: str = "deg") -> Geometry:
     """Every table of the GDML file at ``path``, its volumes and the world volume, with what a
     number with no unit is in."""
@@ -386,7 +398,7 @@ def read(path: str | Path, length: str = "cm", angle: str = "deg") -> Geometry:
     sections = {"define": reader.define, "materials": reader.materials,
                 "solids": reader.solids, "structure": reader.structure,
                 "setup": reader.setup}  # fmt: skip
-    for section in ET.parse(str(path)).getroot():
+    for section in _parsed(path):
         if _tag(section) in sections:
             sections[_tag(section)](section)
     if not reader.geometry.world:

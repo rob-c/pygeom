@@ -14,6 +14,9 @@ mother by a rotation and a translation. What of that is arithmetic is here:
   against the picture plane, and the camera that decides it;
 - :mod:`~pygeom.scene` - the volumes a viewer is sent: solids, extents,
   points;
+- :mod:`~pygeom.boxes` and :mod:`~pygeom.voxels` - the box a solid takes up,
+  worked out rather than measured, and the slices that say which daughters of
+  a volume lie where;
 - :mod:`~pygeom.wavefront` - Wavefront ``.obj`` files, the meshes a
   tessellated solid is imported from.
 
