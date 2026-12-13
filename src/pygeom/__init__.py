@@ -17,6 +17,8 @@ mother by a rotation and a translation. What of that is arithmetic is here:
 - :mod:`~pygeom.boxes` and :mod:`~pygeom.voxels` - the box a solid takes up,
   worked out rather than measured, and the slices that say which daughters of
   a volume lie where;
+- :mod:`~pygeom.navigate` - which volume a point is in, and where a ray from
+  it goes, through boxes and assemblies;
 - :mod:`~pygeom.wavefront` - Wavefront ``.obj`` files, the meshes a
   tessellated solid is imported from.
 

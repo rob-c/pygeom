@@ -20,6 +20,11 @@ no renderer.
   the picture plane, and the parallel and perspective cameras that decide it.
 - **`pygeom.scene`** — the volume tree a viewer is sent: solids with their
   colours and transparency, extents, points.
+- **`pygeom.navigate`** — which volume a point is in and where a ray goes from
+  there, surface by surface, in trees of boxes and assemblies: volumes that
+  overlap, places that come before the tree they are in, and the distance in
+  which nothing is met. Its rounding is the caller's to choose, so that it can
+  follow a compiled program to the last bit.
 - **`pygeom.wavefront`** — Wavefront `.obj` files, the meshes a tessellated
   solid is imported from.
 
