@@ -157,6 +157,8 @@ class _Reader:
 
     def define(self, section: ET.Element) -> None:
         for element in section:
+            if self.matter(element):
+                continue
             stated = _attributes(element)
             name, kind = stated.get("name", ""), _tag(element)
             if kind in ("constant", "variable"):
@@ -194,10 +196,24 @@ class _Reader:
 
     def materials(self, section: ET.Element) -> None:
         """``<isotope>``, ``<element>`` and ``<material>`` share the section."""
-        readers = {"isotope": self.isotope, "element": self.element, "material": self.material}
         for entry in section:
-            if _tag(entry) in readers:
-                readers[_tag(entry)](entry)
+            self.matter(entry)
+
+    def matter(self, entry: ET.Element) -> bool:
+        """One entry that says what matter is made of, read wherever the file puts it.
+
+        ROOT's reader walks the whole document and dispatches on each element's own name, so
+        a file whose isotopes, elements and materials sit in ``<define>`` - as Geant4's
+        exporter writes them, with an empty ``<materials/>`` after - is read exactly as one
+        that keeps them in ``<materials>``. Only ``<sensitive>`` detectors and the like are
+        left for the sections, and this answers whether the entry was one of the three.
+        """
+        readers = {"isotope": self.isotope, "element": self.element, "material": self.material}
+        reader = readers.get(_tag(entry))
+        if reader is None:
+            return False
+        reader(entry)
+        return True
 
     def isotope(self, entry: ET.Element) -> None:
         name, number = entry.get("name", ""), self.values.number

@@ -69,6 +69,20 @@ def written(tmp_path: Path, text: str = DOCUMENT, name: str = "geometry.gdml") -
     path.write_text(text)
     return path
 
+
+def matter_in_define(text: str) -> str:
+    """The document with what it says matter is made of stated in ``<define>`` instead.
+
+    A Geant4 export writes its isotopes, elements and materials there and leaves an empty
+    ``<materials/>`` after them, and ROOT's reader dispatches on each element's own name
+    rather than on the section it sits in, so both spellings are one file to it.
+    """
+    opening, closing = "<materials>", "</materials>"
+    start, end = text.index(opening) + len(opening), text.index(closing)
+    matter = text[start:end]
+    emptied = text[:start - len(opening)] + "<materials/>" + text[end + len(closing):]
+    return emptied.replace("</define>", matter + " </define>")
+
 def test_every_table_of_the_file_is_read(tmp_path: Path) -> None:
     geometry = gdml.read(written(tmp_path))
     assert geometry.elements["argon"] == gdml.Element("argon", "Ar", 18, 39.948)
@@ -159,4 +173,23 @@ def test_a_shape_the_reader_does_not_know_carries_no_parameters(tmp_path: Path) 
                             '<box name="box1" lunit="cm" x="2" y="4" z="6"/>\n'
                             '  <trapezoid name="odd" lunit="cm" z="1"/>')
     assert gdml.read(written(tmp_path, text)).solids["odd"].params == ()
+
+
+def test_matter_in_define_is_read_as_though_it_sat_in_materials(tmp_path: Path) -> None:
+    geometry = gdml.read(written(tmp_path, matter_in_define(DOCUMENT)))
+    assert geometry.elements["argon"] == gdml.Element("argon", "Ar", 18, 39.948)
+    assert geometry.materials["LAr"] == gdml.Material("LAr", 1.396, (("argon", 1.0),))
+    assert geometry.materials["Mixture"].parts == (("LAr", 0.5),)
+    assert geometry.world == "world"
+
+
+def test_an_isotope_in_define_is_read_before_the_element_that_counts_it(tmp_path: Path) -> None:
+    isotope = '<isotope N="40" Z="18" name="ar40"><atom value="39.9624"/></isotope>\n  '
+    element = '<element name="argon" formula="Ar" Z="18"><fraction n="1.0" ref="ar40"/></element>'
+    text = matter_in_define(DOCUMENT.replace(
+        '<element name="argon" formula="Ar" Z="18"><atom value="39.948"/></element>',
+        isotope + element))  # fmt: skip
+    geometry = gdml.read(written(tmp_path, text))
+    assert geometry.isotopes["ar40"] == gdml.Isotope("ar40", 18, 40, 39.9624)
+    assert geometry.elements["argon"].isotopes == (("ar40", 1.0),)
 
