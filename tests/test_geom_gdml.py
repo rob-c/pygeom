@@ -73,15 +73,27 @@ def written(tmp_path: Path, text: str = DOCUMENT, name: str = "geometry.gdml") -
 def matter_in_define(text: str) -> str:
     """The document with what it says matter is made of stated in ``<define>`` instead.
 
-    A Geant4 export writes its isotopes, elements and materials there and leaves an empty
-    ``<materials/>`` after them, and ROOT's reader dispatches on each element's own name
-    rather than on the section it sits in, so both spellings are one file to it.
+    ROOT's reader dispatches on each element's own name rather than on the section it sits in,
+    so both spellings are one file to it.
     """
     opening, closing = "<materials>", "</materials>"
     start, end = text.index(opening) + len(opening), text.index(closing)
     matter = text[start:end]
     emptied = text[:start - len(opening)] + "<materials/>" + text[end + len(closing):]
     return emptied.replace("</define>", matter + " </define>")
+
+
+def matter_under_gdml(text: str) -> str:
+    """The document with what it says matter is made of stated as children of ``<gdml>`` itself.
+
+    This is what Geant4's exporter writes: its isotopes, elements and materials sit between an
+    empty ``<define>`` and an empty ``<materials/>``, and ROOT's reader reads them there.
+    """
+    opening, closing = "<materials>", "</materials>"
+    start, end = text.index(opening) + len(opening), text.index(closing)
+    matter = text[start:end]
+    emptied = text[:start - len(opening)] + "<materials/>" + text[end + len(closing):]
+    return emptied.replace("</define>", "</define>" + matter)
 
 def test_every_table_of_the_file_is_read(tmp_path: Path) -> None:
     geometry = gdml.read(written(tmp_path))
@@ -193,3 +205,13 @@ def test_an_isotope_in_define_is_read_before_the_element_that_counts_it(tmp_path
     assert geometry.isotopes["ar40"] == gdml.Isotope("ar40", 18, 40, 39.9624)
     assert geometry.elements["argon"].isotopes == (("ar40", 1.0),)
 
+
+
+def test_matter_stated_under_gdml_itself_is_read_too(tmp_path: Path) -> None:
+    """The shape Geant4's exporter writes, down to the empty sections either side of it."""
+    geometry = gdml.read(written(tmp_path, matter_under_gdml(DOCUMENT)))
+    assert geometry.elements["argon"] == gdml.Element("argon", "Ar", 18, 39.948)
+    assert geometry.materials["LAr"] == gdml.Material("LAr", 1.396, (("argon", 1.0),))
+    assert geometry.materials["Mixture"].parts == (("LAr", 0.5),)
+    assert geometry.volumes["world"].material == "LAr"
+    assert geometry.world == "world"

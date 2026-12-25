@@ -415,6 +415,8 @@ def read(path: str | Path, length: str = "cm", angle: str = "deg") -> Geometry:
                 "solids": reader.solids, "structure": reader.structure,
                 "setup": reader.setup}  # fmt: skip
     for section in _parsed(path):
+        if reader.matter(section):
+            continue
         if _tag(section) in sections:
             sections[_tag(section)](section)
     if not reader.geometry.world:
